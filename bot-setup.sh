@@ -42,7 +42,7 @@ function createBot() {
   bot = mineflayer.createBot({
     host: host,
     port: port,
-    username: 'ZinProMaxBOT',
+    username: 'Superhero007',
     version: '1.21.1',
     auth: 'offline'
   });
@@ -91,8 +91,8 @@ rl.on('line', (message) => {
 
 async function main() {
   console.log('====================================');
-  console.log('   Minecraft Bot');
-  console.log('   Thank You ');
+  console.log('   Minecraft Bot mineflayer ');
+  console.log('   Thank You Bro ');
   console.log('====================================');
 
   host = (await ask('🌐 Server IP: ')).trim();
