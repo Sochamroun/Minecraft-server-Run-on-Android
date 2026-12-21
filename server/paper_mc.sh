@@ -235,6 +235,11 @@ server-port=$SERVER_PORT
 max-players=$MAX_PLAYERS
 hardcore=$HARDCORE
 motd=$MOTD
+difficulty=normal
+network-compression-threshold=64
+white-list=false
+spawn-protection=1
+pause-when-empty-seconds=60
 EOF
 
 if [ -n "$LEVEL_SEED" ]; then
