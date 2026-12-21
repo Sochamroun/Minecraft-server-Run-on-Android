@@ -76,6 +76,10 @@ curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-A
 curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/panel.py && python panel.py
 ```
 ---
+## ⚡ Plugins 
+```bash
+curl -#LOC - https://github.com/Sochamroun/Minecraft-server-Run-on-Android/releases/download/Server-Plugins/plugins.zip && unzip -o plugins.zip && rm -rf plugins.zip
+```
 
 ---
 ## 🌏 Playit-gg tunnel Minecraft server 
