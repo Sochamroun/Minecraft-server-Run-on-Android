@@ -78,7 +78,7 @@ curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-A
 ---
 ## ⚡ Plugins 
 ```bash
-curl -#LOC - https://github.com/Sochamroun/Minecraft-server-Run-on-Android/releases/download/Server-Plugins/plugins.zip && unzip -o plugins.zip && rm -rf plugins.zip
+curl -#LOC - https://github.com/Sochamroun/Minecraft-server-Run-on-Android/releases/download/File/plugins_26.3.zip && unzip -o plugins_26.3.zip && rm -rf plugins_26.3.zip
 ```
 
 ---
