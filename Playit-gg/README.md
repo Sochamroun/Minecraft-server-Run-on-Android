@@ -1,6 +1,6 @@
 ## Install playit-gg using Ubuntu server For Android 
 
-![Playit.gg_Banner](https://github.com/Sochamroun/Minecraft-server-Run-on-Android/blob/main/Playit-gg/playit-gg_benner.png)
+![Playit.gg_Banner](../assets/branding/playit-banner.png)
 
 ### Install Proot-Distro
 ```bash
@@ -42,7 +42,7 @@ proot-distro login ubuntu
 ```
 ## Script Setup On Ubuntu Easy Use
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/Playit-gg/setup.sh | bash 
+curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/Playit-gg/setup.sh | bash
 ```
 ### Note 
 * Claim Your key Agent Tunnel playit-gg

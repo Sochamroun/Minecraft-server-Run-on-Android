@@ -1,16 +1,19 @@
 #!/data/data/com.termux/files/usr/bin/bash
+set -Eeuo pipefail
+
+fail() { printf 'Termux setup failed: %s\n' "$1" >&2; exit 1; }
 
 echo "Starting Termux Setup install software..."
 # Server 
-termux-change-repo
+termux-change-repo || fail "Repository selection did not complete."
 # update 
-yes | pkg update && yes | pkg upgrade
+pkg update -y && pkg upgrade -y || fail "Could not update Termux packages."
 
 # Install packages
-yes | pkg install python git jq tmux wget iproute2 unzip fish nano nodejs nmap -y
+pkg install -y python git jq tmux wget iproute2 unzip fish nano nodejs nmap || fail "Could not install required Termux packages."
 
 # pip install
-pip install -U dnspython
+python -m pip install -U dnspython || fail "Could not install the Python dnspython package."
 
 # Fix fish config folder (important)
 mkdir -p ~/.config/fish

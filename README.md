@@ -5,10 +5,10 @@ A lightweight server management toolkit powered by Termux.
 |-----------------|----------------|
 | 📱 Platform | Android devices with Termux |
 | 🛠️ Installation | Automated installation scripts | 
-| ☕ Java Runtime | Java 21 & Java 25 |
-| 📜 Paper Server | 1.12.x - 26.X |
-| 🥱 Vanilla Server | 1.12.x - 26.X |
-| 🌿 Leaf Server  | 1.12.x - 26.X |
+| ☕ Java Runtime | See the compatibility notes |
+| 📜 Paper Server | Compatibility notes |
+| 🥱 Vanilla Server | Compatibility notes |
+| 🌿 Leaf Server  | Compatibility notes |
 | 🖥️ Web Panel | Browser-based server management |
 | 📁 Panel | Install Plugins |
 | 🤖 Mineflayer Bot | JavaScript-based Minecraft bot |
@@ -24,7 +24,7 @@ A lightweight server management toolkit powered by Termux.
 
 </div>
 
-<img src="./Gif/ZinPromax.gif" width="100%" alt="ZinProMax">
+<img src="./assets/branding/ZinPromax.gif" width="100%" alt="ZinProMax">
 
 
 <div align="center">
@@ -37,43 +37,117 @@ A lightweight server management toolkit powered by Termux.
 ## 📋 Requirements
 * Android device
 * Termux
-* Material_Files
 * Internet connection for installation and downloads
-* Supported Java runtime (Java 21 or 25)
-* Available storage and sufficient memory for your
+* Java version required by the Minecraft version you choose; see the
+  [compatibility notes](docs/compatibility.md)
+* Enough free storage and memory for your world and players
 
-## ⚙️ Update and upgrade Termux 
+The Material Files app shown above is optional. You do not need it to install
+or run a server.
+
+See [the project structure guide](docs/project-structure.md) for the repository
+layout, [server configuration notes](docs/server-configuration.md), and the
+[tested platform and version notes](docs/compatibility.md).
+
+## Install your first server
+
+Follow these steps in order. The commands are for the **Termux** app on your
+Android device.
+
+### 1. Prepare Termux
+
+Install and open Termux. Make sure your phone has internet access and keep
+Termux open while setup runs. If Termux asks you to choose a package
+repository, choose the main repository and confirm. If you have used Termux
+before, run `cd ~` so the setup files are saved in your home folder.
+
+### 2. Run the setup
+
+Copy the command below into Termux and press **Enter**. On Android, tap and
+hold in the terminal and choose **Paste** if needed.
+
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/Install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37/setup.sh | MINECRAFT_SERVER_REF=c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37 bash
 ```
----
-## 📥 Download Script Install Server 
-* Install Java 21 25
+
+Setup installs the required tools and Java packages, downloads the server
+installers, installs the web panel, and creates an Ubuntu environment. It may
+take several minutes and use a large amount of mobile data. Let it finish
+before entering another command.
+
+### 3. Choose one server
+
+When setup finishes, run **one** of these commands. Do not run all three.
+Vanilla is the official unmodified server. Paper and Leaf support server
+plugins; check the compatibility notes before choosing a Minecraft version.
+
 ```bash
-yes | pkg install openjdk-21 openjdk-25 -y
+bash ./paper_mc.sh
 ```
-* Paper Server 📃
+
+Or choose Vanilla:
+
 ```bash
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/paper_mc.sh && chmod +x paper_mc.sh
+bash ./vanilla_mc.sh
 ```
-* vanilla server 🫡
+
+Or choose Leaf:
+
 ```bash
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/vanilla_mc.sh && chmod +x vanilla_mc.sh
+bash ./leaf_mc.sh
 ```
-* leaf Server 🌿
+
+### 4. Answer the installer questions
+
+- **Server folder:** choose a short name such as `my-world`.
+- **Minecraft version:** enter the version you want. Check the
+  [compatibility notes](docs/compatibility.md); combinations have not yet been
+  verified on Android in this repository.
+- **RAM and timezone:** press **Enter** to use the suggested defaults if you
+  are unsure.
+- **Online mode:** choose `2` for a normal server using licensed Minecraft
+  accounts.
+
+On the first run, Minecraft creates `eula.txt` and the installer stops. Read
+the EULA linked in that file. If you agree, change `eula=false` to
+`eula=true`, save the file, and run the installer again. The installer does
+not accept it for you. Online mode also requires a valid `1` or `2` answer;
+invalid answers are asked again.
+
+### 5. Join your server
+
+The installer shows the server address and port when it finishes. Connect from
+Minecraft Java Edition on the same network. Keep Termux open while the server
+is running. To start it later, use the shortcut named after your server folder;
+for example:
+
 ```bash
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/leaf_mc.sh && chmod +x leaf_mc.sh
+bash "$HOME/my-world.sh"
 ```
----
-## ☕ Java Runtime 
-* Java Runtime Selector
-* `java 21 or java 25`
+
+If a step fails, see [Troubleshooting](#-troubleshooting) or ask for help in
+the support section below.
+
+## Optional: Web panel
+
+The setup command above already installs the panel. To start it, run:
+
 ```bash
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/Java_Runime.sh && chmod +x Java_Runime.sh && bash Java_Runime.sh
+python3 "$HOME/.local/share/minecraft-server-panel/panel.py"
 ```
-## 🌐 Panel Server for private Ipv4
+
+It is available on the Android device only by default. LAN access is optional;
+it requires setting `PANEL_HOST=0.0.0.0` and a `PANEL_PASSWORD` of at least 16
+characters. LAN traffic uses HTTP, so only enable it on a trusted private
+network.
+
+## Optional: Change Java runtime
+
+The setup installs the Java packages used by the included selector. Only
+change the Java version if your Minecraft/server version requires it:
+
 ```bash
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/panel.py && python panel.py
+bash ./Java_Runime.sh
 ```
 ---
 ## ⚡ Plugins 
@@ -100,13 +174,15 @@ curl -#LOC - https://github.com/Sochamroun/Minecraft-server-Run-on-Android/relea
 [![📃 Paper](https://img.shields.io/badge/📃-Paper_Server_Download-yellow?style=for-the-badge)](https://fill-ui.papermc.io/projects/paper)
 
 ---
-### Install bot 
+### Optional: Mineflayer bot
+
+The bot is separate from the Minecraft server and is not needed to host a
+world. Install it only if you want to connect a bot to a server:
+
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/bot-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37/bot-setup.sh | bash
 ```
-### note 
-* Ctrl + x and y "save and exit"
-* Ctrl + c "Close bot or stop bot Run"
+Press **Ctrl+C** to stop the bot.
 ---
 
 ## How to use Termux 
@@ -139,14 +215,33 @@ curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-An
 * Need help or want to report a problem?
 * Telegram: @Sochamroun123
 * GitHub Issues: Report a Bug / Request a Feature
+* Security reports: see [SECURITY.md](SECURITY.md)
 ## 📜 License
 * This project is licensed under the Apache License 2.0.
 * See LICENSE for details
 ---
-## Minecraft server Setup All in One 
+## 🧪 Run project checks
+From a project checkout, run the standard-library test suite with:
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/setup.sh | bash
+python3 -m unittest discover -s test -v
 ```
+
+## Project structure
+```text
+assets/branding/   README and project artwork
+docs/              setup and configuration guides
+panel/             Python web panel, split by runtime, files, plugins and HTTP
+  templates/       panel HTML, CSS and browser JavaScript
+server/            Minecraft installers and Java runtime selector
+test/              automated syntax, runtime and API checks
+Playit-gg/         Playit setup scripts and guide
+```
+
+Install the complete panel package with `panel/install.sh`; do not download
+`panel.py` by itself because it uses the sibling modules and template.
+
+For project changes, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[developer guide](DeveloperGuide.md).
 
 <div align="center">
   
@@ -161,4 +256,4 @@ curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-An
     <p><b>Last updated: 25-11-2026 </b></p>
 </div>
 
-![Banner](https://github.com/Sochamroun/Minecraft-server-Run-on-Android/blob/f636e4fd005fe0ba0e667f50c1bb849908fdc95a/Gif/banner.png)
+![Banner](./assets/branding/banner.png)

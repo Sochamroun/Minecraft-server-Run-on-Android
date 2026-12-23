@@ -61,13 +61,11 @@ echo "🔢 Build: #$BUILD"
 echo "📦 JAR: $JAR_NAME"
 echo "🔗 URL: $URL"
 
-wget -O server.jar "$URL"
-
-if [ $? -ne 0 ]; then
-    echo "❌ Download failed!"
-    rm -f server.jar
-    exit 1
-fi
+tmp_jar=$(mktemp "$PWD/.server.jar.XXXXXX") || { echo "Could not create a temporary server JAR file." >&2; exit 1; }
+trap 'rm -f -- "$tmp_jar"' EXIT
+wget -O "$tmp_jar" "$URL" || { echo "Leaf download failed; the existing server.jar was kept." >&2; exit 1; }
+[[ -s "$tmp_jar" ]] || { echo "Leaf download was empty; the existing server.jar was kept." >&2; exit 1; }
+mv -f -- "$tmp_jar" server.jar || { echo "Could not install the downloaded Leaf JAR; the existing server.jar was kept." >&2; exit 1; }
 
 echo ""
 echo "✅ Leaf download complete!"
@@ -131,21 +129,18 @@ echo "==============================================="
 echo ""
 echo "📝 Running server..."
 
-./start.sh
-
-echo ""
-echo "==============================================="
-echo " 📜 EULA"
-echo "==============================================="
-
-echo ""
-echo "Accepting EULA..."
-
-if [ -f eula.txt ]; then
-    sed -i 's/eula=false/eula=true/g' eula.txt
+if [[ ! -f eula.txt ]]; then
+    echo "Minecraft will now create eula.txt and exit if you have not accepted the EULA."
+    ./start.sh
+    [[ -f eula.txt ]] || { echo "Server startup did not create eula.txt. Check the startup output above." >&2; exit 1; }
 fi
 
-echo "✅ EULA accepted"
+if ! grep -qx 'eula=true' eula.txt 2>/dev/null; then
+    echo "Minecraft's EULA has not been accepted. Read eula.txt in $HOME/$SERVERNAME."
+    echo "If you agree, edit eula=false to eula=true, save the file, then run this installer again."
+    exit 0
+fi
+echo "EULA acceptance found in eula.txt."
 
 echo ""
 echo "==============================================="
@@ -159,21 +154,14 @@ echo "🔐 Online Mode:"
 echo "1) false (Offline/Cracked)"
 echo "2) true (Premium)"
 
-read -p "Choose (1-2): " ONLINE_CHOICE
-
-case "$ONLINE_CHOICE" in
-    1)
-        ONLINE_MODE=false
-        ;;
-    2)
-        ONLINE_MODE=true
-        ;;
-    *)
-        echo "⚠️ Invalid choice!"
-        echo "Using default: false"
-        ONLINE_MODE=false
-        ;;
-esac
+while true; do
+    read -p "Choose (1-2): " ONLINE_CHOICE
+    case "$ONLINE_CHOICE" in
+        1) ONLINE_MODE=false; break ;;
+        2) ONLINE_MODE=true; break ;;
+        *) echo "Please enter 1 or 2. No setting was changed." ;;
+    esac
+done
 
 # View Distance
 
