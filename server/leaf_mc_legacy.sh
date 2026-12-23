@@ -131,21 +131,17 @@ echo "==============================================="
 echo ""
 echo "📝 Running server..."
 
-./start.sh
-
-echo ""
-echo "==============================================="
-echo " 📜 EULA"
-echo "==============================================="
-
-echo ""
-echo "Accepting EULA..."
-
-if [ -f eula.txt ]; then
-    sed -i 's/eula=false/eula=true/g' eula.txt
+if [[ ! -f eula.txt ]]; then
+    echo "Minecraft will now create eula.txt and exit if you have not accepted the EULA."
+    ./start.sh
 fi
 
-echo "✅ EULA accepted"
+if ! grep -qx 'eula=true' eula.txt 2>/dev/null; then
+    echo "Minecraft's EULA has not been accepted. Read eula.txt in $HOME/$SERVERNAME."
+    echo "If you agree, edit eula=false to eula=true, save the file, then run this installer again."
+    exit 0
+fi
+echo "EULA acceptance found in eula.txt."
 
 echo ""
 echo "==============================================="
@@ -159,21 +155,14 @@ echo "🔐 Online Mode:"
 echo "1) false (Offline/Cracked)"
 echo "2) true (Premium)"
 
-read -p "Choose (1-2): " ONLINE_CHOICE
-
-case "$ONLINE_CHOICE" in
-    1)
-        ONLINE_MODE=false
-        ;;
-    2)
-        ONLINE_MODE=true
-        ;;
-    *)
-        echo "⚠️ Invalid choice!"
-        echo "Using default: false"
-        ONLINE_MODE=false
-        ;;
-esac
+while true; do
+    read -p "Choose (1-2): " ONLINE_CHOICE
+    case "$ONLINE_CHOICE" in
+        1) ONLINE_MODE=false; break ;;
+        2) ONLINE_MODE=true; break ;;
+        *) echo "Please enter 1 or 2. No setting was changed." ;;
+    esac
+done
 
 # View Distance
 

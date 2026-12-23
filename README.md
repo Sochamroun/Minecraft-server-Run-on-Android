@@ -108,8 +108,11 @@ bash ./leaf_mc.sh
 - **Online mode:** choose `2` for a normal server using licensed Minecraft
   accounts.
 
-The current installer accepts Minecraft's EULA automatically. Read the EULA
-before running an installer and continue only if you agree to it.
+On the first run, Minecraft creates `eula.txt` and the installer stops. Read
+the EULA linked in that file. If you agree, change `eula=false` to
+`eula=true`, save the file, and run the installer again. The installer does
+not accept it for you. Online mode also requires a valid `1` or `2` answer;
+invalid answers are asked again.
 
 ### 5. Join your server
 
