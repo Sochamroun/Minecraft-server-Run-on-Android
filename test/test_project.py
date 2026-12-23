@@ -78,6 +78,12 @@ class ProjectSmokeTests(unittest.TestCase):
         self.assertIn('aria-labelledby="navplugins"', page)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_panel_javascript_parses(self):
+        script = ROOT / "panel/templates/app.js"
+        result = subprocess.run(["node", "--check", str(script)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_embedded_mineflayer_javascript_parses(self):
         setup = (ROOT / "bot-setup.sh").read_text(encoding="utf-8")
         blocks = re.findall(r"cat > ~/mcbot/[^\n]+<< 'EOF'\n(.*?)\nEOF", setup, flags=re.S)
