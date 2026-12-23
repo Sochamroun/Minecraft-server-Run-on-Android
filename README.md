@@ -180,7 +180,7 @@ The bot is separate from the Minecraft server and is not needed to host a
 world. Install it only if you want to connect a bot to a server:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/bot-setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37/bot-setup.sh | bash
 ```
 Press **Ctrl+C** to stop the bot.
 ---
