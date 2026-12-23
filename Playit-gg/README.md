@@ -42,7 +42,7 @@ proot-distro login ubuntu
 ```
 ## Script Setup On Ubuntu Easy Use
 ```bash
-curl -sL https://raw.githubusercontent.com/HongLYe/Minecraft-server-Run-on-Android/refs/heads/main/Playit-gg/setup.sh | bash
+curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/Playit-gg/setup.sh | bash
 ```
 ### Note 
 * Claim Your key Agent Tunnel playit-gg

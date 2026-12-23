@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 fail() { printf 'Panel install failed: %s\n' "$1" >&2; exit 1; }
-PROJECT_REPOSITORY="HongLYe/Minecraft-server-Run-on-Android"
+PROJECT_REPOSITORY="${MINECRAFT_SERVER_REPOSITORY:-Sochamroun/Minecraft-server-Run-on-Android}"
 REPOSITORY_REF="${MINECRAFT_SERVER_REF:-main}"
 REPOSITORY="https://raw.githubusercontent.com/${PROJECT_REPOSITORY}/refs/heads/${REPOSITORY_REF}/panel"
 INSTALL_DIR="${HOME}/.local/share/minecraft-server-panel"

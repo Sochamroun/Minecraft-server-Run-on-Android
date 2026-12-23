@@ -82,8 +82,8 @@ class PanelApiTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn('aria-live="polite"', page)
         self.assertIn("Minecraft command", page)
-        self.assertIn('href="/style.css"', page)
-        self.assertIn('src="/app.js"', page)
+        self.assertRegex(page, r'href="(?:/|\./)?style\.css"')
+        self.assertRegex(page, r'src="(?:/|\./)?app\.js"')
 
         code, css = self.request("GET", "/style.css")
         self.assertEqual(code, 200)

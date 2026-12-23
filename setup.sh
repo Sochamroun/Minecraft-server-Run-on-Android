@@ -13,7 +13,7 @@ download_script() {
     mv -f -- "$temporary" "$destination" || { rm -f -- "$temporary"; fail "Could not install $(basename "$destination")."; }
 }
 
-REPOSITORY="HongLYe/Minecraft-server-Run-on-Android"
+REPOSITORY="${MINECRAFT_SERVER_REPOSITORY:-Sochamroun/Minecraft-server-Run-on-Android}"
 REPOSITORY_REF="${MINECRAFT_SERVER_REF:-main}"
 BASE_URL="https://raw.githubusercontent.com/${REPOSITORY}/refs/heads/${REPOSITORY_REF}"
 temporary_installer=$(mktemp "${TMPDIR:-/tmp}/minecraft-install.XXXXXX") || fail "Could not create a temporary installer file."

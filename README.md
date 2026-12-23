@@ -67,7 +67,7 @@ Copy the command below into Termux and press **Enter**. On Android, tap and
 hold in the terminal and choose **Paste** if needed.
 
 ```bash
-curl -sL https://raw.githubusercontent.com/HongLYe/Minecraft-server-Run-on-Android/refs/heads/main/setup.sh | bash
+curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/setup.sh | bash
 ```
 
 Setup installs the required tools and Java packages, downloads the server
@@ -161,7 +161,7 @@ curl -#LOC - https://github.com/Sochamroun/Minecraft-server-Run-on-Android/relea
 ## 🐧 Playit-gg on Ubuntu 
 * vision v1.0.10
 
-[![🥱Playit-gg](https://img.shields.io/badge/🥱-Playit_gg_Cick_here-blue?style=for-the-badge)](https://github.com/HongLYe/Minecraft-server-Run-on-Android/tree/main/Playit-gg)
+[![🥱Playit-gg](https://img.shields.io/badge/🥱-Playit_gg_Cick_here-blue?style=for-the-badge)](https://github.com/Sochamroun/Minecraft-server-Run-on-Android/tree/main/Playit-gg)
 
 ---
 
@@ -177,7 +177,7 @@ The bot is separate from the Minecraft server and is not needed to host a
 world. Install it only if you want to connect a bot to a server:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/HongLYe/Minecraft-server-Run-on-Android/refs/heads/main/bot-setup.sh | bash
+curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/bot-setup.sh | bash
 ```
 Press **Ctrl+C** to stop the bot.
 ---
