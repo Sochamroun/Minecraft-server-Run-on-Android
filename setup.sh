@@ -15,7 +15,7 @@ download_script() {
 
 REPOSITORY="${MINECRAFT_SERVER_REPOSITORY:-Sochamroun/Minecraft-server-Run-on-Android}"
 REPOSITORY_REF="${MINECRAFT_SERVER_REF:-main}"
-BASE_URL="https://raw.githubusercontent.com/${REPOSITORY}/refs/heads/${REPOSITORY_REF}"
+BASE_URL="https://raw.githubusercontent.com/${REPOSITORY}/${REPOSITORY_REF}"
 temporary_installer=$(mktemp "${TMPDIR:-/tmp}/minecraft-install.XXXXXX") || fail "Could not create a temporary installer file."
 trap 'rm -f -- "$temporary_installer"' EXIT
 
