@@ -67,7 +67,7 @@ Copy the command below into Termux and press **Enter**. On Android, tap and
 hold in the terminal and choose **Paste** if needed.
 
 ```bash
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37/setup.sh | MINECRAFT_SERVER_REF=c4ab521a080e2be1b2ad7c0d4d03698cf5c51f37 bash
 ```
 
 Setup installs the required tools and Java packages, downloads the server
