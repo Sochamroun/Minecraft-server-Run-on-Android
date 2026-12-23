@@ -61,13 +61,11 @@ echo "🔢 Build: #$BUILD"
 echo "📦 JAR: $JAR_NAME"
 echo "🔗 URL: $URL"
 
-wget -O server.jar "$URL"
-
-if [ $? -ne 0 ]; then
-    echo "❌ Download failed!"
-    rm -f server.jar
-    exit 1
-fi
+tmp_jar=$(mktemp "$PWD/.server.jar.XXXXXX") || { echo "Could not create a temporary server JAR file." >&2; exit 1; }
+trap 'rm -f -- "$tmp_jar"' EXIT
+wget -O "$tmp_jar" "$URL" || { echo "Leaf download failed; the existing server.jar was kept." >&2; exit 1; }
+[[ -s "$tmp_jar" ]] || { echo "Leaf download was empty; the existing server.jar was kept." >&2; exit 1; }
+mv -f -- "$tmp_jar" server.jar || { echo "Could not install the downloaded Leaf JAR; the existing server.jar was kept." >&2; exit 1; }
 
 echo ""
 echo "✅ Leaf download complete!"
@@ -134,6 +132,7 @@ echo "📝 Running server..."
 if [[ ! -f eula.txt ]]; then
     echo "Minecraft will now create eula.txt and exit if you have not accepted the EULA."
     ./start.sh
+    [[ -f eula.txt ]] || { echo "Server startup did not create eula.txt. Check the startup output above." >&2; exit 1; }
 fi
 
 if ! grep -qx 'eula=true' eula.txt 2>/dev/null; then

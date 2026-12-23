@@ -90,17 +90,11 @@ echo "==============================================="
 echo ""
 echo "📥 Downloading server.jar..."
 
-wget -O server.jar "$URL" || {
-    echo "❌ Download failed!"
-    rm -f -- server.jar
-    exit 1
-}
-
-if [ ! -s server.jar ]; then
-    echo "❌ Downloaded file is empty or invalid."
-    rm -f server.jar
-    exit 1
-fi
+tmp_jar=$(mktemp "$PWD/.server.jar.XXXXXX") || fail "Could not create a temporary server JAR file."
+trap 'rm -f -- "$tmp_jar"' EXIT
+wget -O "$tmp_jar" "$URL" || fail "Paper download failed; the existing server.jar was kept."
+[[ -s "$tmp_jar" ]] || fail "Paper download was empty; the existing server.jar was kept."
+mv -f -- "$tmp_jar" server.jar || fail "Could not install the downloaded Paper JAR; the existing server.jar was kept."
 
 echo ""
 echo "✅ paper Download complete!"
@@ -152,6 +146,7 @@ echo "📝 Running server..."
 if [[ ! -f eula.txt ]]; then
     echo "Minecraft will now create eula.txt and exit if you have not accepted the EULA."
     ./start.sh
+    [[ -f eula.txt ]] || fail "Server startup did not create eula.txt. Check the startup output above."
 fi
 
 if ! grep -qx 'eula=true' eula.txt 2>/dev/null; then
