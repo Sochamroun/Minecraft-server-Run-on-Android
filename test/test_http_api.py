@@ -82,6 +82,18 @@ class PanelApiTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn('aria-live="polite"', page)
         self.assertIn("Minecraft command", page)
+        self.assertIn('href="/style.css"', page)
+        self.assertIn('src="/app.js"', page)
+
+        code, css = self.request("GET", "/style.css")
+        self.assertEqual(code, 200)
+        self.assertEqual(self.last_response_headers.get("Content-Type"), "text/css; charset=utf-8")
+        self.assertIn(".view.active", css)
+
+        code, script = self.request("GET", "/app.js")
+        self.assertEqual(code, 200)
+        self.assertEqual(self.last_response_headers.get("Content-Type"), "application/javascript; charset=utf-8")
+        self.assertIn("initialize();", script)
         for route in ("/api/status", "/api/logs", "/api/scan", "/api/files", "/api/browse", "/api/plugins/installed"):
             with self.subTest(route=route):
                 code, payload = self.request("GET", route)

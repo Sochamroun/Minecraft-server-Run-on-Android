@@ -2,7 +2,9 @@
 set -Eeuo pipefail
 
 fail() { printf 'Panel install failed: %s\n' "$1" >&2; exit 1; }
-REPOSITORY="https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/panel"
+PROJECT_REPOSITORY="HongLYe/Minecraft-server-Run-on-Android"
+REPOSITORY_REF="${MINECRAFT_SERVER_REF:-main}"
+REPOSITORY="https://raw.githubusercontent.com/${PROJECT_REPOSITORY}/refs/heads/${REPOSITORY_REF}/panel"
 INSTALL_DIR="${HOME}/.local/share/minecraft-server-panel"
 STAGING_DIR=$(mktemp -d "${TMPDIR:-/tmp}/minecraft-panel-install.XXXXXX") || fail "Could not create a temporary staging directory."
 trap 'rm -rf -- "$STAGING_DIR"' EXIT

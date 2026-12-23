@@ -38,6 +38,13 @@ class ProjectSmokeTests(unittest.TestCase):
                 self.assertTrue((ROOT / "panel" / relative).is_file())
                 self.assertIn(relative, installer)
 
+    def test_installers_fetch_this_repository_and_allow_branch_override(self):
+        setup = (ROOT / "setup.sh").read_text(encoding="utf-8")
+        installer = (ROOT / "panel/install.sh").read_text(encoding="utf-8")
+        for source in (setup, installer):
+            self.assertIn("HongLYe/Minecraft-server-Run-on-Android", source)
+            self.assertIn("MINECRAFT_SERVER_REF", source)
+
     def test_readme_documents_package_install_and_test_command(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("panel/install.sh", readme)
