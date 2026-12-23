@@ -1,0 +1,334 @@
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #0b1220;
+  color: #e8effa;
+  font: 15px system-ui;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid #26344b;
+  border-radius: 14px;
+  background: #121c2e;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  margin: 7px 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.muted {
+  color: #9aabc2;
+  font-size: 13px;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-button {
+  margin-top: 10px;
+}
+
+.control-buttons {
+  margin-top: 12px;
+}
+
+.scan-controls {
+  margin: 10px 0;
+}
+
+.detail-label {
+  margin-top: 8px;
+}
+
+.folder-path {
+  overflow-wrap: anywhere;
+  margin: 5px 0 12px;
+}
+
+.plugin-server-path {
+  overflow-wrap: anywhere;
+  margin: 5px 0;
+}
+
+.plugin-path {
+  overflow-wrap: anywhere;
+  margin: 5px 0 12px;
+}
+
+.file-status {
+  margin: 14px 0;
+}
+
+.editor-toolbar {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.plugin-filters {
+  margin-top: 10px;
+}
+
+.plugin-status {
+  margin: 12px 0;
+}
+
+.installed-heading {
+  justify-content: space-between;
+}
+
+button,
+input,
+select,
+textarea {
+  border: 1px solid #34445e;
+  border-radius: 8px;
+  padding: 10px;
+  background: #0b1424;
+  color: #fff;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #9ccaff;
+  outline-offset: 2px;
+}
+
+.go {
+  background: #126b4c;
+}
+
+.stop,
+.danger {
+  background: #77283a;
+}
+
+.blue {
+  background: #173e70;
+}
+
+pre {
+  height: 300px;
+  overflow: auto;
+  border-radius: 9px;
+  padding: 12px;
+  background: #060b13;
+  font: 12px monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+}
+
+.field {
+  min-width: 170px;
+  flex: 1;
+}
+
+.folder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  border: 1px solid #26344b;
+  border-radius: 9px;
+  padding: 10px;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.nav button {
+  flex: 1;
+}
+
+.nav button.active,
+.pagination button.active {
+  border-color: #4b8dcc;
+  background: #245b91;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+textarea#filecontent {
+  min-height: 42vh;
+  resize: vertical;
+  font: 13px/1.5 monospace;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.file-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.crumb {
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+  color: #9aabc2;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 7px 0;
+  border: 1px solid #34445e;
+  border-radius: 9px;
+  padding: 12px;
+  background: #0b1424;
+}
+
+.entry-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+.entry-name {
+  overflow-wrap: anywhere;
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.entry button {
+  padding: 8px 10px;
+}
+
+.plugin-card {
+  margin: 9px 0;
+  border: 1px solid #34445e;
+  border-radius: 10px;
+  padding: 12px;
+  background: #0b1424;
+}
+
+.plugin-card img {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.plugin-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plugin-card select {
+  max-width: 100%;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.pagination button {
+  min-width: 38px;
+  padding: 8px;
+}
+
+.pagination button.active {
+  border-color: #75aee8;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-jump {
+  width: 78px;
+}
+
+.upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #34445e;
+  border-radius: 8px;
+  padding: 10px 13px;
+  background: #173e70;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  main {
+    padding: 10px;
+  }
+
+  .stat {
+    font-size: 20px;
+  }
+}

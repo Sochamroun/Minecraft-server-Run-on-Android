@@ -1,28 +1,44 @@
 #!/data/data/com.termux/files/usr/bin/bash
+set -Eeuo pipefail
 
-curl -sL https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/Install.sh | bash
+fail() { printf 'Setup failed: %s\n' "$1" >&2; exit 1; }
+download_script() {
+    local url="$1" destination="$2" temporary
+    temporary=$(mktemp "${TMPDIR:-/tmp}/minecraft-setup.XXXXXX") || fail "Could not create a temporary download file."
+    if ! curl --fail --silent --show-error --location --retry 2 "$url" --output "$temporary" || [[ ! -s "$temporary" ]]; then
+        rm -f -- "$temporary"
+        fail "Could not download $(basename "$destination"). Check your connection and retry."
+    fi
+    chmod 700 "$temporary" || { rm -f -- "$temporary"; fail "Could not prepare $(basename "$destination")."; }
+    mv -f -- "$temporary" "$destination" || { rm -f -- "$temporary"; fail "Could not install $(basename "$destination")."; }
+}
 
-yes | pkg install openjdk-21 openjdk-25 -y
-yes | pkg install proot-distro -y && proot-distro install ubuntu
+BASE_URL="https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main"
+temporary_installer=$(mktemp "${TMPDIR:-/tmp}/minecraft-install.XXXXXX") || fail "Could not create a temporary installer file."
+trap 'rm -f -- "$temporary_installer"' EXIT
 
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/paper_mc.sh && chmod +x paper_mc.sh
+if ! curl --fail --silent --show-error --location --retry 2 "$BASE_URL/Install.sh" --output "$temporary_installer" || [[ ! -s "$temporary_installer" ]]; then
+    fail "Could not download the Termux prerequisite installer."
+fi
+bash "$temporary_installer" || fail "The Termux prerequisite installer failed."
 
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/vanilla_mc.sh && chmod +x vanilla_mc.sh
+pkg install -y openjdk-21 openjdk-25 || fail "Could not install Java packages."
+pkg install -y proot-distro || fail "Could not install proot-distro."
+proot-distro install ubuntu || fail "Could not install Ubuntu with proot-distro."
 
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/leaf_mc.sh && chmod +x leaf_mc.sh
+download_script "$BASE_URL/server/paper_mc.sh" "paper_mc.sh"
+download_script "$BASE_URL/server/vanilla_mc.sh" "vanilla_mc.sh"
+download_script "$BASE_URL/server/leaf_mc.sh" "leaf_mc.sh"
+download_script "$BASE_URL/server/Java_Runime.sh" "Java_Runime.sh"
+if ! curl --fail --silent --show-error --location --retry 2 "$BASE_URL/panel/install.sh" --output "$temporary_installer" || [[ ! -s "$temporary_installer" ]]; then
+    fail "Could not download the panel installer."
+fi
+bash "$temporary_installer" || fail "Panel installation failed."
 
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/Java_Runime.sh && chmod +x Java_Runime.sh
-
-curl -#LO https://raw.githubusercontent.com/Sochamroun/Minecraft-server-Run-on-Android/refs/heads/main/server/panel.py
-
-echo " All in One "
-
-echo "" 
+echo "All in One setup complete."
 echo "============================"
-echo "Command Line to Start Script"
-echo "============================"
-echo "./paper_mc.sh = 📜 Paper Server Install"
-echo "./vanilla_mc.sh = 🥱 vanilla server install"
-echo "./leaf_mc.sh = 🌿 Leaf Server Install"
-echo "./Java_Runime.sh = ⛓️ Change Java Runtime"
-echo "python panel.py = Panel Server On Webpage"
+echo "./paper_mc.sh = Paper server installer"
+echo "./vanilla_mc.sh = Vanilla server installer"
+echo "./leaf_mc.sh = Leaf server installer"
+echo "./Java_Runime.sh = Java runtime selector"
+echo "python3 \"\$HOME/.local/share/minecraft-server-panel/panel.py\" = Web panel"

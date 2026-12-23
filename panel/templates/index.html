@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minecraft Server Panel</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main>
+      <h1>⛏ Minecraft Server Panel</h1>
+      <div class="muted">Termux • Port 8080</div>
+      <div
+        id="notice"
+        class="muted"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+
+      <section id="loginCard" class="card" hidden>
+        <h2>Panel sign in</h2>
+        <p class="muted">Enter the panel password configured by the administrator.</p>
+        <form id="loginForm">
+          <label for="panelPassword">Password</label>
+          <input
+            id="panelPassword"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+          <button class="go login-button" type="submit">Sign in</button>
+        </form>
+        <div id="loginError" class="muted" role="status" aria-live="polite"></div>
+      </section>
+
+      <nav class="nav" aria-label="Panel sections">
+        <button
+          id="navdash"
+          type="button"
+          class="active"
+          aria-pressed="true"
+          aria-controls="dashboard"
+          onclick="showView('dashboard')"
+        >Dashboard</button>
+        <button
+          id="naveditor"
+          type="button"
+          aria-pressed="false"
+          aria-controls="editor"
+          onclick="showView('editor')"
+        >Configuration editor</button>
+        <button
+          id="navplugins"
+          type="button"
+          aria-pressed="false"
+          aria-controls="plugins"
+          onclick="showView('plugins')"
+        >🧩 Plugins</button>
+      </nav>
+
+      <section id="dashboard" class="view active" aria-labelledby="navdash">
+        <div class="grid">
+          <div class="card">
+            <div class="muted">STATUS</div>
+            <div id="state" class="stat">Offline</div>
+          </div>
+          <div class="card">
+            <div class="muted">UPTIME</div>
+            <div id="up" class="stat">00:00:00</div>
+          </div>
+          <div class="card">
+            <div class="muted">PLAYERS ONLINE</div>
+            <div id="players" class="stat">Unknown</div>
+          </div>
+          <div class="card">
+            <div class="muted">JAVA RAM (RSS)</div>
+            <div id="ram" class="stat">Unknown</div>
+            <div class="muted">
+              RAM used by Java • Free RAM: <span id="freeram">Unknown</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Server Control</h3>
+          <div id="folderline" class="muted"></div>
+          <div class="row control-buttons">
+            <button class="go" onclick="act('start')">▶ Start</button>
+            <button class="blue" onclick="act('restart')">↻ Restart</button>
+            <button class="stop" onclick="act('stop')">■ Stop</button>
+            <button class="stop" onclick="act('force')">Force Stop</button>
+          </div>
+          <p class="muted">
+            Start the server from this panel for console access. A server
+            started elsewhere cannot have its stdin attached automatically.
+          </p>
+          <div class="muted">
+            Panel PID: <span id="pid">—</span> • Java PID: <span id="jpid">—</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Existing Server Folder</h3>
+          <div class="muted">Detected folders inside Termux home</div>
+          <div class="row scan-controls">
+            <button class="blue" onclick="scan()">↻ Scan again</button>
+          </div>
+          <div id="folders"></div>
+        </div>
+
+        <div class="card">
+          <h3>Server details</h3>
+          <div class="muted">Folder</div>
+          <div id="folder"></div>
+          <div class="muted detail-label">Server JAR</div>
+          <div id="jar"></div>
+          <div class="muted detail-label">Start script</div>
+          <div id="script"></div>
+          <div class="muted detail-label">Max heap (read from start.sh)</div>
+          <div id="heap"></div>
+          <p class="muted">
+            The panel runs start.sh; it does not replace its Java flags. CPU and
+            TPS are not displayed.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Live Output / Web Console</h3>
+          <pre id="logs">Waiting for output…</pre>
+          <div class="row">
+            <div class="field">
+              <label for="cmd" class="muted">Minecraft command</label>
+              <input
+                id="cmd"
+                placeholder="e.g. list"
+                onkeydown="if(event.key==='Enter')send()"
+              >
+            </div>
+            <button class="go" onclick="send()">Send</button>
+            <button onclick="getlogs()">Refresh</button>
+          </div>
+          <p class="muted">
+            Player count is read from logs/latest.log when available;
+            joined/left messages update the count automatically.
+          </p>
+        </div>
+      </section>
+
+      <section id="editor" class="view" aria-labelledby="naveditor">
+        <div class="card">
+          <h3>File manager</h3>
+          <p class="muted">
+            Browse and manage files inside the server folder selected on the
+            Dashboard. Folder navigation, editing, upload and delete are
+            restricted to that folder.
+          </p>
+          <div class="muted">Selected server folder</div>
+          <div id="editorfolder" class="folder-path"></div>
+          <div class="file-toolbar">
+            <button class="blue" onclick="goUp()">back</button>
+            <button class="blue" onclick="loadDirectory()">↻ Refresh</button>
+            <label class="upload-label">
+              Upload files
+              <input
+                id="uploadfiles"
+                type="file"
+                multiple
+                hidden
+                onchange="uploadFiles(this.files)"
+              >
+            </label>
+          </div>
+          <div id="breadcrumb" class="crumb">/ (server root)</div>
+          <div id="fileentries">
+            <div class="muted">Loading folder…</div>
+          </div>
+          <div
+            id="filestatus"
+            class="muted file-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >Open a text file to edit it.</div>
+          <div id="editorbox" hidden>
+            <div class="row editor-toolbar">
+              <label for="filecontent" id="openedpath"></label>
+              <button class="go" onclick="saveFile()">Save changes</button>
+            </div>
+            <textarea
+              id="filecontent"
+              spellcheck="false"
+              aria-labelledby="openedpath"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section id="plugins" class="view" aria-labelledby="navplugins">
+        <div class="card">
+          <h3>🧩 Modrinth Plugin Manager</h3>
+          <p class="muted">
+            Search and install Minecraft server plugins from Modrinth. The
+            destination follows the server selected on Dashboard.
+          </p>
+          <div class="muted">Current server</div>
+          <div id="pluginserver" class="plugin-server-path"></div>
+          <div class="muted">Install directory</div>
+          <div id="plugindir" class="plugin-path"></div>
+          <div class="row">
+            <div class="field">
+              <label class="muted" for="pluginquery">Plugin name / keyword (optional)</label>
+              <input
+                id="pluginquery"
+                placeholder="Leave blank to browse all compatible plugins"
+                onkeydown="if(event.key==='Enter')searchPlugins(1)"
+              >
+            </div>
+            <button class="go" onclick="searchPlugins(1)">🔎 Search Modrinth</button>
+          </div>
+          <div class="row plugin-filters">
+            <div class="field">
+              <label class="muted" for="pluginloader">Server loader</label>
+              <select id="pluginloader">
+                <option value="paper">Paper</option>
+                <option value="spigot">Spigot</option>
+                <option value="bukkit">Bukkit</option>
+                <option value="purpur">Purpur</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="muted" for="pluginmcversion">Minecraft version (required)</label>
+              <input
+                id="pluginmcversion"
+                inputmode="decimal"
+                placeholder="e.g. 1.21.4"
+                onkeydown="if(event.key==='Enter')searchPlugins(1)"
+              >
+            </div>
+          </div>
+          <p class="muted">
+            Enter the Minecraft version, choose your server loader, and press
+            Search. Leave the keyword blank to browse all compatible plugins,
+            or enter a name to narrow the results.
+          </p>
+          <div
+            id="pluginstatus"
+            class="muted plugin-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >Search Modrinth to find plugins.</div>
+          <div id="pluginresults"></div>
+          <div
+            id="pluginpagination"
+            class="pagination"
+            aria-label="Modrinth search pages"
+          ></div>
+        </div>
+
+        <div class="card">
+          <div class="row installed-heading">
+            <h3>Installed Plugins</h3>
+            <button class="blue" onclick="loadInstalledPlugins()">↻ Refresh</button>
+          </div>
+          <div id="installedplugins" class="muted">Loading…</div>
+        </div>
+
+        <div class="card">
+          <p class="muted">
+            Safety: plugins are third-party code and can change server
+            behavior. Install only projects you trust. Stop the server before
+            installing or removing a plugin; restart it after changes.
+          </p>
+        </div>
+      </section>
+
+      <p class="muted panel-footer">
+        The panel binds to this device only by default. LAN access must be
+        explicitly enabled and password protected.
+      </p>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

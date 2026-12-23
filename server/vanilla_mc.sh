@@ -1,5 +1,23 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
+fail() { printf 'Error: %s\n' "$1" >&2; exit 1; }
+valid_server_name() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; }
+valid_ram() {
+    [[ "$1" =~ ^([0-9]{1,5})([mMgG])?$ ]] || return 1
+    local amount="${BASH_REMATCH[1]}" unit="${BASH_REMATCH[2]:-M}" mib
+    [[ "$amount" =~ ^0*[0-9]+$ ]] || return 1
+    if [[ "${unit^^}" == G ]]; then mib=$((10#$amount * 1024)); else mib=$((10#$amount)); fi
+    (( mib >= 256 && mib <= 65536 )) || return 1
+    RAM="${amount}${unit^^}"
+}
+valid_timezone() { [[ "$1" =~ ^[A-Za-z0-9_+/-]+$ && "$1" != /* && "$1" != *..* ]]; }
+valid_property_text() { [[ "$1" != *[[:cntrl:]]* ]]; }
+valid_integer() {
+    local value="$1" minimum="$2" maximum="$3"
+    [[ "$value" =~ ^[0-9]{1,6}$ ]] || return 1
+    (( 10#$value >= minimum && 10#$value <= maximum ))
+}
+
 clear
 echo "==============================================="
 echo " 📁 Minecraft vanilla Server Install"
@@ -11,8 +29,11 @@ sleep 5
 echo ""
 read -p "Enter server folder 📂 name: " SERVERNAME
 
-mkdir -p ~/$SERVERNAME
-cd ~/$SERVERNAME || exit
+valid_server_name "$SERVERNAME" || fail "Server folder name must be 1-64 letters, numbers, dots, underscores, or hyphens, and start with a letter or number."
+SERVER_DIR="$HOME/$SERVERNAME"
+[[ ! -L "$SERVER_DIR" ]] || fail "Server folder cannot be a symbolic link."
+mkdir -p -- "$SERVER_DIR" || fail "Could not create server folder."
+cd -- "$SERVER_DIR" || fail "Could not enter server folder."
 
 echo ""
 echo "==============================================="
@@ -25,29 +46,24 @@ echo ""
 
 read -p "Version: " VERSION
 
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || fail "Enter a Minecraft version such as 1.21.4."
+
 MANIFEST="https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 
 echo ""
 echo "Getting version info..."
 
-VERSION_URL=$(curl -fsSL "$MANIFEST" | \
-jq -r --arg VERSION "$VERSION" \
-'.versions[] | select(.id == $VERSION) | .url')
+MANIFEST_JSON=$(curl -fsSL "$MANIFEST") || fail "Could not fetch the Mojang version manifest. Check your connection and try again."
+VERSION_URL=$(printf '%s' "$MANIFEST_JSON" | jq -er --arg VERSION "$VERSION" '.versions[] | select(.id == $VERSION) | .url' 2>/dev/null) || fail "Minecraft version was not found in the manifest."
 
-if [ -z "$VERSION_URL" ] || [ "$VERSION_URL" = "null" ]; then
-    echo "❌ Version not found!"
-    exit 1
-fi
-
-DOWNLOAD_URL=$(curl -fsSL "$VERSION_URL" | jq -r '.downloads.server.url')
+[[ "$VERSION_URL" == https://* ]] || fail "Mojang returned an invalid version URL."
+VERSION_JSON=$(curl -fsSL "$VERSION_URL") || fail "Could not fetch Minecraft version details."
+DOWNLOAD_URL=$(printf '%s' "$VERSION_JSON" | jq -er '.downloads.server.url // empty' 2>/dev/null) || fail "Minecraft server download URL is missing or invalid."
+[[ "$DOWNLOAD_URL" == https://* ]] || fail "Mojang returned an invalid server download URL."
 
 echo "⬇️ Downloading Vanilla Server..."
-wget -O server.jar "$DOWNLOAD_URL"
-
-if [ $? -ne 0 ]; then
-    echo "❌ Download failed!"
-    exit 1
-fi
+wget -O server.jar "$DOWNLOAD_URL" || { rm -f -- server.jar; fail "Vanilla server download failed."; }
+[[ -s server.jar ]] || { rm -f -- server.jar; fail "Vanilla server download was empty."; }
 
 echo "✅ Vanilla Minecraft Server downloaded!"
 
@@ -60,10 +76,7 @@ echo ""
 read -p "RAM (default 2048M = 2G): " RAM
 
 RAM=${RAM:-2048M}
-
-if [[ "$RAM" =~ ^[0-9]+$ ]]; then
-    RAM="${RAM}M"
-fi
+valid_ram "$RAM" || fail "RAM must be 256M-64G, for example 2048M or 2G."
 
 echo ""
 echo "✅ RAM: $RAM"
@@ -79,6 +92,7 @@ echo "Search TimeZoneDB"
 read -p "TIMEZONE (default=Asia/Phnom_Penh): " TIMEZONE
 
 TIMEZONE=${TIMEZONE:-Asia/Phnom_Penh}
+valid_timezone "$TIMEZONE" || fail "Timezone contains unsupported characters or path traversal."
 
 echo ""
 echo "✅ TimeZone: $TIMEZONE"
@@ -88,7 +102,7 @@ cat > start.sh <<EOF
 
 export TZ="$TIMEZONE"
 
-java -Xms$RAM -Xmx$RAM -jar server.jar nogui
+java -Xms"$RAM" -Xmx"$RAM" -jar server.jar nogui
 EOF
 
 chmod +x start.sh
@@ -148,6 +162,7 @@ echo ""
 read -p " View Distance (chunks, default 10): " VIEW_DISTANCE
 
 VIEW_DISTANCE=${VIEW_DISTANCE:-10}
+valid_integer "$VIEW_DISTANCE" 2 32 || fail "View distance must be a number from 2 to 32."
 
 # Server Port
 
@@ -155,6 +170,7 @@ echo ""
 read -p "🌐 Server Port (default 25565): " SERVER_PORT
 
 SERVER_PORT=${SERVER_PORT:-25565}
+valid_integer "$SERVER_PORT" 1 65535 || fail "Server port must be a number from 1 to 65535."
 
 # Max Players
 
@@ -162,11 +178,13 @@ echo ""
 read -p "👥 Max Players (default 20): " MAX_PLAYERS
 
 MAX_PLAYERS=${MAX_PLAYERS:-20}
+valid_integer "$MAX_PLAYERS" 1 100000 || fail "Max players must be a number from 1 to 100000."
 
 # Level Seed
 
 echo ""
 read -p "🌱 Level Seed (leave blank for random): " LEVEL_SEED
+[[ ${#LEVEL_SEED} -le 64 ]] && valid_property_text "$LEVEL_SEED" || fail "Level seed must be at most 64 characters and contain no control characters."
 
 # Hardcore
 
@@ -185,14 +203,13 @@ case "$HARDCORE_CHOICE" in
         HARDCORE=true
         ;;
     *)
-        echo "⚠️ Invalid choice!"
-        echo "Defaulting to false"
-        HARDCORE=false
+        fail "Choose 1 or 2 for hardcore mode."
         ;;
 esac
 
 echo ""
 read -p "🌈 Enter MOTD: " MOTD
+[[ ${#MOTD} -le 120 ]] && valid_property_text "$MOTD" || fail "MOTD must be at most 120 characters and contain no control characters."
 
 echo ""
 echo "==============================================="

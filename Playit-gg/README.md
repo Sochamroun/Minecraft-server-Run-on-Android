@@ -1,6 +1,6 @@
 ## Install playit-gg using Ubuntu server For Android 
 
-![Playit.gg_Banner](https://github.com/Sochamroun/Minecraft-server-Run-on-Android/blob/main/Playit-gg/playit-gg_benner.png)
+![Playit.gg_Banner](../assets/branding/playit-banner.png)
 
 ### Install Proot-Distro
 ```bash

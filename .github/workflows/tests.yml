@@ -1,0 +1,23 @@
+name: Offline checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Compile panel Python sources
+        run: python -m compileall -q panel
+      - name: Check Bash syntax and run offline tests
+        run: python -m unittest discover -s test -v
